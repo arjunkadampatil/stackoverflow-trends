@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tag Trends Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 2rem;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .chart-container {
+      max-width: 900px;
+      margin: 3rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    canvas {
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📊 StackOverflow Tag Trends</h1>
+
+  <div class="chart-container">
+    <h2>📅 Questions by Month</h2>
+    <canvas id="questionsPerMonthChart"></canvas>
+  </div>
+
+  <div class="chart-container">
+    <h2>⏰ Hourly Tag Usage</h2>
+    <canvas id="hourlyTrendChart"></canvas>
+  </div>
+
+  <div class="chart-container">
+    <h2>📆 Questions by Year</h2>
+    <canvas id="yearlyChart"></canvas>
+  </div>
+
+  <script>
+    async function fetchData(url) {
+      const res = await fetch(url);
+      return await res.json();
+    }
+
+    async function renderChart(canvasId, chartType, apiUrl, yLabel, xLabel, isMultiple = true) {
+      const data = await fetchData(apiUrl);
+      const ctx = document.getElementById(canvasId).getContext("2d");
+      new Chart(ctx, {
+        type: chartType,
+        data: {
+          labels: data.labels,
+          datasets: isMultiple ? data.datasets.map((d, i) => ({
+            ...d,
+            borderColor: `hsl(${i * 60}, 70%, 50%)`,
+            backgroundColor: `hsla(${i * 60}, 70%, 50%, 0.3)`,
+            fill: true,
+            tension: 0.3
+          })) : [{
+            label: yLabel,
+            data: data.data,
+            borderColor: 'teal',
+            backgroundColor: 'rgba(0,128,128,0.2)',
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: 'top' },
+            title: {
+              display: true,
+              text: yLabel
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: { display: true, text: yLabel }
+            },
+            x: {
+              title: { display: true, text: xLabel }
+            }
+          }
+        }
+      });
+    }
+
+    renderChart("questionsPerMonthChart", "line", "https://backend-dhp-project-1-xgv8.onrender.com/questions-per-month", "Questions", "Month");
+    renderChart("hourlyTrendChart", "line", "https://backend-dhp-project-1-xgv8.onrender.com/hourly-trend", "Questions", "Hour");
+    renderChart("yearlyChart", "bar", "https://backend-dhp-project-1-xgv8.onrender.com/questions-by-year", "Questions", "Year", false);
+  </script>
+</body>
+</html>
+
