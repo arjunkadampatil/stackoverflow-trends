@@ -1,0 +1,54 @@
+name: Monthly data refresh
+
+# Adds the newest complete month from the Stack Exchange API, rebuilds the site data and opens a pull request.
+# It never pushes to main: the data only changes when the pull request is reviewed and merged.
+on:
+  schedule:
+    - cron: '0 6 3 * *'
+  workflow_dispatch:
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r pipeline/requirements.txt
+      - name: Fetch new months (rate-limit aware; cached responses are reused)
+        id: fetch
+        working-directory: pipeline
+        env:
+          STACKEXCHANGE_KEY: ${{ secrets.STACKEXCHANGE_KEY }}
+        run: python -m sotrends.fetch
+      - name: Rebuild the site data
+        working-directory: pipeline
+        run: python -m sotrends.build
+      - name: Open a pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: data-refresh
+          delete-branch: true
+          commit-message: Refresh data through ${{ steps.fetch.outputs.until }}
+          author: Arjun Kadam <arjunkadampatil693@gmail.com>
+          committer: Arjun Kadam <arjunkadampatil693@gmail.com>
+          title: Refresh data through ${{ steps.fetch.outputs.until }}
+          body: |
+            Monthly refresh from the Stack Exchange API: new monthly counts, a fresh co-occurrence sample and rebuilt site data.
+
+            Before merging, check the warnings in `web/public/data/meta.json` and skim the leaderboard and forecast changes.
+          add-paths: |
+            data/raw/
+            web/public/data/
