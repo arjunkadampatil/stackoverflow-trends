@@ -33,7 +33,7 @@ SELECT CONVERT(char(7), q.M, 126) AS Month, t.TagName AS Tag, COUNT(*) AS Questi
 FROM q
 JOIN PostTags pt ON pt.PostId = q.Id
 JOIN Tags t ON t.Id = pt.TagId
-JOIN @tags s ON s.Name = t.TagName
+JOIN @tags s ON s.Name COLLATE DATABASE_DEFAULT = t.TagName COLLATE DATABASE_DEFAULT
 GROUP BY q.M, t.TagName
 UNION ALL
 SELECT CONVERT(char(7), q.M, 126), '__all__', COUNT(*)
