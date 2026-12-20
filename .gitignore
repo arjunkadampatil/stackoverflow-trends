@@ -10,6 +10,7 @@ __pycache__/
 # Web
 node_modules/
 web/dist/
+web/dist-ssr/
 web/coverage/
 web/playwright-report/
 web/test-results/

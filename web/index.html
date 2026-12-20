@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stack Overflow Tag Trends · 65 technologies, 2009 to today</title>
+    <meta name="description" content="How questions about 65 languages, frameworks, databases, cloud and AI tools have risen and fallen on Stack Overflow since 2009, as raw counts and as a share of all questions, with forecasts and a tag co-occurrence network." />
+    <meta name="theme-color" content="#4F46E5" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/data/meta.json" as="fetch" crossorigin="anonymous" />
+    <link rel="preload" href="/data/series.json" as="fetch" crossorigin="anonymous" />
+    <script>
+      (function () {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
