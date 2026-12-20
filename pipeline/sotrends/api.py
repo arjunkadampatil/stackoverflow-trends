@@ -11,7 +11,8 @@ from __future__ import annotations
 import logging
 import os
 import time
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 import requests
 
@@ -31,9 +32,16 @@ class RateLimited(RuntimeError):
 
 
 class StackExchangeClient:
-    def __init__(self, key: str | None = None, session: requests.Session | None = None,
-                 min_interval: float = 0.5, backoff_margin: float = 2.0, reserve: int = 3,
-                 sleep: Callable[[float], None] = time.sleep, clock: Callable[[], float] = time.monotonic):
+    def __init__(
+        self,
+        key: str | None = None,
+        session: requests.Session | None = None,
+        min_interval: float = 0.5,
+        backoff_margin: float = 2.0,
+        reserve: int = 3,
+        sleep: Callable[[float], None] = time.sleep,
+        clock: Callable[[], float] = time.monotonic,
+    ):
         self.key = key if key is not None else os.environ.get("STACKEXCHANGE_KEY") or None
         self.session = session or requests.Session()
         self.session.headers.setdefault("User-Agent", "stackoverflow-trends data pipeline")
@@ -71,7 +79,9 @@ class StackExchangeClient:
                 body = response.json()
             except ValueError:
                 # An HTML page instead of JSON means the IP has been rate limited at the edge.
-                raise RateLimited(f"HTTP {response.status_code} without a JSON body: the IP is probably blocked for a while")
+                raise RateLimited(
+                    f"HTTP {response.status_code} without a JSON body: the IP is probably blocked for a while"
+                ) from None
             if "quota_remaining" in body:
                 self.quota_remaining = body["quota_remaining"]
                 self.quota_max = body.get("quota_max")

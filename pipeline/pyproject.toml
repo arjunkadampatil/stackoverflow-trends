@@ -1,0 +1,17 @@
+[project]
+name = "sotrends"
+version = "1.0.0"
+description = "Data pipeline for StackOverflow Tag Trends"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

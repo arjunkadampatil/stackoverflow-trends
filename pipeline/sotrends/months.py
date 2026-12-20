@@ -30,12 +30,12 @@ def month_range(start: str, end: str) -> list[str]:
 def bounds(month: str) -> tuple[int, int]:
     """Unix seconds of the first instant of the month and the last second of it."""
     year, mon = parse(month)
-    start = dt.datetime(year, mon, 1, tzinfo=dt.timezone.utc)
+    start = dt.datetime(year, mon, 1, tzinfo=dt.UTC)
     ny, nm = parse(shift(month, 1))
-    end = dt.datetime(ny, nm, 1, tzinfo=dt.timezone.utc)
+    end = dt.datetime(ny, nm, 1, tzinfo=dt.UTC)
     return int(start.timestamp()), int(end.timestamp()) - 1
 
 
 def last_complete_month(today: dt.date | None = None) -> str:
-    today = today or dt.datetime.now(dt.timezone.utc).date()
+    today = today or dt.datetime.now(dt.UTC).date()
     return shift(f"{today.year:04d}-{today.month:02d}", -1)

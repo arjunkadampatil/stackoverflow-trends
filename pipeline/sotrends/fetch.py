@@ -10,8 +10,8 @@ import argparse
 import json
 import logging
 import os
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from .api import QuotaExhausted, RateLimited, StackExchangeClient
 from .months import FIRST_MONTH, bounds, last_complete_month, month_range, shift
@@ -115,7 +115,9 @@ def fetch_sample(client: StackExchangeClient, path: Path, until: str) -> None:
     for tag in TAGS:
         if tag in existing["done"]:
             continue
-        body = client.get("/questions", tagged=tag, fromdate=start, todate=end, sort="creation", order="desc", pagesize=100)
+        body = client.get(
+            "/questions", tagged=tag, fromdate=start, todate=end, sort="creation", order="desc", pagesize=100
+        )
         for q in body.get("items", []):
             existing["questions"][str(q["question_id"])] = q["tags"]
         existing["done"].append(tag)
@@ -125,7 +127,9 @@ def fetch_sample(client: StackExchangeClient, path: Path, until: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--until", default=last_complete_month(), help="last month to collect (default: last complete month)")
+    parser.add_argument(
+        "--until", default=last_complete_month(), help="last month to collect (default: last complete month)"
+    )
     parser.add_argument("--skip-sample", action="store_true")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -146,7 +150,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     finally:
         store.save()
-        log.info("%d requests made; quota remaining %s/%s", client.requests_made, client.quota_remaining, client.quota_max)
+        log.info(
+            "%d requests made; quota remaining %s/%s", client.requests_made, client.quota_remaining, client.quota_max
+        )
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
             fh.write(f"until={args.until}\n")
