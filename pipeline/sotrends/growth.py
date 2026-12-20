@@ -133,13 +133,22 @@ def chatgpt(counts: pd.DataFrame, min_before: int = 1000, top: int = 5) -> dict 
     }
 
 
+def _label(month: str) -> str:
+    return pd.Timestamp(f"{month}-01").strftime("%b %Y")
+
+
+def _signed(value: float) -> str:
+    sign = "+" if value > 0 else "\u2212" if value < 0 else ""
+    return f"{sign}{abs(value):.0f}%"
+
+
 def highlights(counts: pd.DataFrame, board: dict, gpt: dict | None) -> list[str]:
     out = []
     ranked = [r for r in board["rows"] if "excluded" not in r]
     if ranked:
         up, down = ranked[0], ranked[-1]
-        out.append(f"Fastest-growing share over the last 3 years: {up['tag']} ({up['shareCagr3']:+.0f}% a year).")
-        out.append(f"Fastest-shrinking share over the last 3 years: {down['tag']} ({down['shareCagr3']:+.0f}% a year).")
+        for word, r in (("growing", up), ("shrinking", down)):
+            out.append(f"Fastest-{word} share over the last 3 years: {r['tag']} ({_signed(r['shareCagr3'])} a year).")
         gained = sum(1 for r in ranked if (r["shareYoY"] or 0) > 0)
         out.append(f"{gained} of {len(ranked)} ranked tags have a larger share than a year earlier.")
     years = counts[SITE].groupby(counts.index.str[:4]).agg(["sum", "count"])
@@ -154,9 +163,10 @@ def highlights(counts: pd.DataFrame, board: dict, gpt: dict | None) -> list[str]
         )
     if gpt:
         change = gpt["site"]["changeLatestPct"]
+        (a, b), (c, d) = gpt["latest"], gpt["before"]
         out.append(
-            f"Site-wide questions from {gpt['latest'][0]} to {gpt['latest'][1]} were {abs(change):.0f}% "
+            f"Site-wide questions from {_label(a)} to {_label(b)} were {abs(change):.0f}% "
             f"{'lower' if change < 0 else 'higher'} than in the 12 months before ChatGPT's release "
-            f"({gpt['before'][0]} to {gpt['before'][1]})."
+            f"({_label(c)} to {_label(d)})."
         )
     return out
